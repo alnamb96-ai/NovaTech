@@ -1,6 +1,7 @@
 import React from "react"
 import type { Metadata } from "next"
 import Script from "next/script"
+import { StoreShell } from "@/components/store-client"
 import { BodyCustomCode, renderHeadCustomCode } from "@/lib/make-custom-code"
 import {
   makeSiteSettings,
@@ -8,12 +9,12 @@ import {
 } from "@/lib/make-site-settings"
 import "./styles.css"
 
-const defaultTitle = "figma-make-app"
+const defaultTitle = "نوفا تك | متجر الحواسيب والإلكترونيات"
 const title = makeSiteSettings.title ?? defaultTitle
 const description =
   makeSiteSettings.description ??
-  "Built with Next.js, Payload CMS, and Tailwind CSS"
-const favicon = makeSiteSettings.icons?.icon ?? "/favicon.svg"
+  "تسوّق الحواسيب والشاشات والملحقات، وقارن المواصفات والأسعار، وقدّم طلب الشراء عبر نوفا تك."
+const favicon = makeSiteSettings.icons?.icon ?? "/nova.svg"
 const socialImage = makeSiteSettings.openGraph?.image
 const googleAnalyticsId = sanitizeHtmlAttribute(
   makeSiteSettings.analytics?.googleAnalyticsId,
@@ -48,26 +49,32 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  const language = sanitizeHtmlAttribute(makeSiteSettings.language) || "en"
   const addBypassLinks = makeSiteSettings.accessibility?.addBypassLinks === true
   const customScripts = makeSiteSettings.customScripts
 
   return (
-    <html lang={language}>
+    <html lang="ar" dir="rtl">
       <head>
+        <link rel="stylesheet" href="/vendor/bootstrap-grid.css"/>
+        <link rel="stylesheet" href="/vendor/toastify.css"/>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/brands.min.css"/>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/fontawesome.min.css"/>
         {renderHeadCustomCode(customScripts?.headStart, "head-start")}
         {renderHeadCustomCode(customScripts?.headEnd, "head-end")}
       </head>
-      <body className="min-h-screen bg-white text-zinc-950 antialiased">
+      <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
         <BodyCustomCode html={customScripts?.bodyStart} />
         {addBypassLinks && (
           <a className="figma-bypass-link" href="#root">
-            Skip to content
+            انتقل إلى المحتوى
           </a>
         )}
         <div id="root" tabIndex={-1}>
-          {children}
+          <StoreShell>{children}</StoreShell>
         </div>
+        <Script src="/vendor/jquery-wow.js" strategy="afterInteractive"/>
+        <Script id="nova-ready" strategy="afterInteractive">{`(function ready(){ if(window.jQuery && window.jQuery.fn.wowSlider){window.dispatchEvent(new Event('nova-library-ready'));} else if(!window.__novaWait || window.__novaWait<35){window.__novaWait=(window.__novaWait||0)+1;setTimeout(ready,100);} })();`}</Script>
+        <Script src="/vendor/toastify.js" strategy="afterInteractive"/>
         {googleAnalyticsId && (
           <>
             <Script
